@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:3000} {
+	root * /srv/site
+
+	@feed path {$WS_PATH:/ray}
+	reverse_proxy @feed 127.0.0.1:10000
+
+	# Private entry page lives under /<UUID>; keep it out of search indexes
+	# (header only - never list the path in robots.txt).
+	@private path /{$UUID} /{$UUID}/*
+	header @private X-Robots-Tag "noindex, nofollow"
+
+	file_server
+	encode gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+	}
+}
